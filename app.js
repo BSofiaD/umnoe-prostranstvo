@@ -20,7 +20,7 @@ function adminRender(){
  document.querySelectorAll('[data-remove]').forEach(btn=>btn.onclick=()=>{if(!confirm('Удалить аудиторию '+btn.dataset.remove+'?'))return;data=data.filter(r=>r.id!==btn.dataset.remove);persistRooms();render();adminRender();notify('Аудитория удалена')});
  document.querySelectorAll('[data-admin-cancel]').forEach(btn=>btn.onclick=()=>{save(all().filter(b=>b.id!==+btn.dataset.adminCancel));render();adminRender();notify('Бронирование отменено')});
 }
-function clearRoomForm(){ $('roomForm').reset();$('editId').value='';$('adminCapacity').value=25;$('formHeading').textContent='Добавить аудиторию';}
+function clearRoomForm(){ $('roomForm').reset();$('editId').value='';$('adminRoomId').disabled=false;$('adminCapacity').value=25;$('formHeading').textContent='Добавить аудиторию';}
 function editRoom(id){const r=data.find(x=>x.id===id);if(!r)return;$('editId').value=r.id;$('adminRoomId').value=r.id;$('adminRoomId').disabled=true;$('adminRoomName').value=r.name;$('adminCapacity').value=r.capacity;document.querySelectorAll('input[name="equip"]').forEach(x=>x.checked=r.keys.includes(x.value));document.querySelectorAll('input[name="busy"]').forEach(x=>x.checked=r.busy.includes(x.value));$('formHeading').textContent='Изменить аудиторию '+id;$('roomForm').scrollIntoView({behavior:'smooth',block:'start'});}
 $('adminBtn').onclick=()=>{adminRender();clearRoomForm();$('adminDialog').showModal()};
 $('adminClose').onclick=()=>$('adminDialog').close();
