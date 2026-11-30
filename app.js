@@ -34,16 +34,17 @@ $('roomForm').onsubmit=e=>{e.preventDefault();const edit=$('editId').value,id=$(
  persistRooms();clearRoomForm();$('adminRoomId').disabled=false;render();adminRender();notify(edit?'Изменения сохранены':'Аудитория добавлена');
 };
 
-const originalRender=render;
 render=function(){
- originalRender();
- const t=$('time').value, floor=$('floor').value, state=$('stateFilter').value;
- $('busyCount').textContent=data.filter(r=>status(r,t)==='busy').length;
- const grid=$('roomsGrid');
- const cards=[...grid.querySelectorAll('.card')];
- cards.forEach(card=>{const id=card.querySelector('.num').textContent;const r=data.find(x=>x.id===id);if(!r||(floor!=='all'&&!id.startsWith(floor))||(state!=='all'&&status(r,t)!==state))card.remove();else card.dataset.state=status(r,t)});
- const visible=[...grid.querySelectorAll('.card')];$('count').textContent='Найдено аудиторий: '+visible.length;$('empty').hidden=visible.length>0;
- if(view==='grid'&&visible.length){const groups=new Map();visible.forEach(card=>{const f=card.querySelector('.num').textContent[0];if(!groups.has(f))groups.set(f,[]);groups.get(f).push(card)});grid.replaceChildren();for(const [f,items] of groups){const section=document.createElement('section');section.className='floor-plan';const title=document.createElement('h3');title.textContent=f+' этаж · условная схема';section.append(title);const row1=document.createElement('div');row1.className='floor-row';const row2=row1.cloneNode();const corridor=document.createElement('div');corridor.className='corridor';corridor.textContent='КОРИДОР';items.forEach((card,i)=>(i<Math.ceil(items.length/2)?row1:row2).append(card));section.append(row1,corridor,row2);grid.append(section)}}
+ const q=$('q').value.trim().toLowerCase(),cap=+$('capacity').value,eq=$('equipment').value,t=$('time').value,floor=$('floor').value,state=$('stateFilter').value;
+ const rows=data.filter(r=>(r.id.toLowerCase().includes(q)||r.name.toLowerCase().includes(q))&&r.capacity>=cap&&(eq==='all'||r.keys.includes(eq))&&(floor==='all'||r.id.startsWith(floor))&&(state==='all'||status(r,t)===state));
+ $('total').textContent=data.length;$('free').textContent=data.filter(r=>status(r,t)==='free').length;$('busyCount').textContent=data.filter(r=>status(r,t)==='busy').length;$('mine').textContent=all().length;$('count').textContent='Найдено аудиторий: '+rows.length;
+ const grid=$('roomsGrid');grid.className=view==='grid'?'grid floor-map-view':'list';
+ function roomCard(r){const s=status(r,t),label=s==='free'?'Свободна':s==='busy'?'Занята':'Забронирована';return '<article class="card map-room '+s+'" data-state="'+s+'"><div class="cardtop"><span class="num">'+r.id+'</span><span class="status '+s+'">'+label+'</span></div><h3>'+r.name+'</h3><div class="muted">'+r.capacity+' мест</div><div class="tags">'+r.equipment.map(e=>'<span class="tag">'+e+'</span>').join('')+'</div><button data-book="'+r.id+'" '+(s!=='free'?'disabled':'')+'>'+(s==='free'?'Забронировать':'Недоступна')+'</button></article>';}
+ if(view==='list'){grid.innerHTML=rows.map(roomCard).join('')}else{
+ const floors=floor==='all'?['1','2','3']:[floor];
+ grid.innerHTML=floors.map(function(f){const items=rows.filter(r=>r.id.startsWith(f));let top=items.slice(0,4),bottom=items.slice(4,8);return '<section class="floor-plan"><div class="floor-title"><h3>'+f+' этаж</h3><span>'+items.length+' аудиторий · схема расположения</span></div><div class="floor-row">'+top.map(roomCard).join('')+'<div class="stair-tile">ЛЕСТНИЦА</div></div><div class="corridor"><span>КОРИДОР</span></div><div class="floor-row">'+bottom.map(roomCard).join('')+'<div class="stair-tile">ЛЕСТНИЦА</div></div></section>'}).join('');
+ }
+ $('empty').hidden=rows.length>0;document.querySelectorAll('[data-book]').forEach(b=>b.onclick=()=>openBooking(b.dataset.book));
 };
 $('floor').onchange=render;$('stateFilter').onchange=render;
 $('heroSearch').onsubmit=e=>{e.preventDefault();$('q').value=$('heroQ').value;$('floor').value='all';$('stateFilter').value='all';render();$('rooms').scrollIntoView({behavior:'smooth'})};
