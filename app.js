@@ -53,3 +53,50 @@ $('reset').addEventListener('click',()=>{$('floor').value='all';$('stateFilter')
 $('bottomMy').onclick=()=>$('myBtn').click();$('bottomAdmin').onclick=()=>$('adminBtn').click();
 function theme(dark){document.documentElement.classList.toggle('dark',dark);$('themeBtn').textContent=dark?'Светлая':'Тёмная';localStorage.setItem('upTheme',dark?'dark':'light')}
 $('themeBtn').onclick=()=>theme(!document.documentElement.classList.contains('dark'));theme(localStorage.getItem('upTheme')==='dark');render();
+/* Demo role-based access UI. Replace with Supabase Auth before production use. */
+let authMode='login';
+const readSession=()=>{try{return JSON.parse(localStorage.getItem('upDemoSession')||'null')}catch{return null}};
+let session=readSession();
+function updateRoleUI(){
+ const roleNames={student:'Студент',teacher:'Преподаватель',admin:'Администратор'};
+ $('authBtn').textContent=session?'Выйти':'Войти';
+ $('userBadge').hidden=!session;
+ $('userBadge').textContent=session?((session.name||session.email)+' · '+roleNames[session.role]):'';
+ $('adminBtn').hidden=!session||session.role!=='admin';
+ $('bottomAdmin').hidden=!session||session.role!=='admin';
+ if(session&&$('name'))$('name').value=session.name||'';
+}
+function setAuthMode(mode){
+ authMode=mode;
+ $('authTitle').textContent=mode==='login'?'Вход в систему':'Создание аккаунта';
+ $('authNameWrap').hidden=mode==='login';
+ $('authName').required=mode==='register';
+ $('loginTab').classList.toggle('active',mode==='login');
+ $('registerTab').classList.toggle('active',mode==='register');
+ $('authForm').querySelector('.auth-submit').textContent=mode==='login'?'Войти':'Зарегистрироваться';
+}
+$('authBtn').onclick=()=>{
+ if(session){if(confirm('Выйти из аккаунта?')){localStorage.removeItem('upDemoSession');session=null;updateRoleUI();notify('Вы вышли из демонстрационного аккаунта')}return}
+ setAuthMode('login');$('authDialog').showModal();
+};
+$('authClose').onclick=()=>$('authDialog').close();
+$('loginTab').onclick=()=>setAuthMode('login');
+$('registerTab').onclick=()=>setAuthMode('register');
+$('authForm').onsubmit=e=>{
+ e.preventDefault();
+ const email=$('authEmail').value.trim().toLowerCase(),password=$('authPassword').value,role=$('authRole').value;
+ if(password.length<6){notify('Пароль должен содержать минимум 6 символов');return}
+ let users=[];try{users=JSON.parse(localStorage.getItem('upDemoUsers')||'[]')}catch{}
+ if(authMode==='register'){
+  if(users.some(u=>u.email===email)){notify('Этот адрес уже зарегистрирован в демо-режиме');return}
+  const user={email,password,name:$('authName').value.trim(),role};
+  users.push(user);localStorage.setItem('upDemoUsers',JSON.stringify(users));
+  session={email,name:user.name,role};localStorage.setItem('upDemoSession',JSON.stringify(session));
+ }else{
+  const user=users.find(u=>u.email===email&&u.password===password&&u.role===role);
+  if(!user){notify('Не найден демо-аккаунт с такими данными. Сначала зарегистрируйтесь.');return}
+  session={email:user.email,name:user.name,role:user.role};localStorage.setItem('upDemoSession',JSON.stringify(session));
+ }
+ $('authDialog').close();updateRoleUI();render();notify('Вы вошли как '+({student:'студент',teacher:'преподаватель',admin:'администратор'}[session.role]));
+};
+updateRoleUI();
