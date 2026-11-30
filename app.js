@@ -42,7 +42,7 @@ render=function(){
  function roomCard(r){const s=status(r,t),label=s==='free'?'Свободна':s==='busy'?'Занята':'Забронирована';return '<article class="card map-room '+s+'" data-state="'+s+'"><div class="cardtop"><span class="num">'+r.id+'</span><span class="status '+s+'">'+label+'</span></div><h3>'+r.name+'</h3><div class="muted">'+r.capacity+' мест</div><div class="tags">'+r.equipment.map(e=>'<span class="tag">'+e+'</span>').join('')+'</div><button data-book="'+r.id+'" '+(s!=='free'?'disabled':'')+'>'+(s==='free'?'Забронировать':'Недоступна')+'</button></article>';}
  if(view==='list'){grid.innerHTML=rows.map(roomCard).join('')}else{
  const floors=floor==='all'?['1','2','3']:[floor];
- grid.innerHTML=floors.map(function(f){const items=rows.filter(r=>r.id.startsWith(f));let top=items.slice(0,4),bottom=items.slice(4,8);return '<section class="floor-plan"><div class="floor-title"><h3>'+f+' этаж</h3><span>'+items.length+' аудиторий · схема расположения</span></div><div class="floor-row">'+top.map(roomCard).join('')+'<div class="stair-tile">ЛЕСТНИЦА</div></div><div class="corridor"><span>КОРИДОР</span></div><div class="floor-row">'+bottom.map(roomCard).join('')+'<div class="stair-tile">ЛЕСТНИЦА</div></div></section>'}).join('');
+ grid.innerHTML=floors.map(function(f){const items=rows.filter(r=>r.id.startsWith(f));let top=items.slice(0,4),bottom=items.slice(4,8);return '<section class="floor-plan"><div class="floor-title"><h3>'+f+' этаж</h3><span>'+items.length+' аудиторий</span></div><div class="floor-row">'+items.map(roomCard).join('')+'</div></section>'}).join('');
  }
  $('empty').hidden=rows.length>0;document.querySelectorAll('[data-book]').forEach(b=>b.onclick=()=>openBooking(b.dataset.book));
 };
