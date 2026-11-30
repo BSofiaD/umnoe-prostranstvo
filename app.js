@@ -33,3 +33,22 @@ $('roomForm').onsubmit=e=>{e.preventDefault();const edit=$('editId').value,id=$(
  if(edit)data=data.map(r=>r.id===edit?item:r);else data.push(item);
  persistRooms();clearRoomForm();$('adminRoomId').disabled=false;render();adminRender();notify(edit?'Изменения сохранены':'Аудитория добавлена');
 };
+
+const originalRender=render;
+render=function(){
+ originalRender();
+ const t=$('time').value, floor=$('floor').value, state=$('stateFilter').value;
+ $('busyCount').textContent=data.filter(r=>status(r,t)==='busy').length;
+ const grid=$('roomsGrid');
+ const cards=[...grid.querySelectorAll('.card')];
+ cards.forEach(card=>{const id=card.querySelector('.num').textContent;const r=data.find(x=>x.id===id);if(!r||(floor!=='all'&&!id.startsWith(floor))||(state!=='all'&&status(r,t)!==state))card.remove();else card.dataset.state=status(r,t)});
+ const visible=[...grid.querySelectorAll('.card')];$('count').textContent='Найдено аудиторий: '+visible.length;$('empty').hidden=visible.length>0;
+ if(view==='grid'&&visible.length){const groups=new Map();visible.forEach(card=>{const f=card.querySelector('.num').textContent[0];if(!groups.has(f))groups.set(f,[]);groups.get(f).push(card)});grid.replaceChildren();for(const [f,items] of groups){const section=document.createElement('section');section.className='floor-plan';const title=document.createElement('h3');title.textContent=f+' этаж · условная схема';section.append(title);const row1=document.createElement('div');row1.className='floor-row';const row2=row1.cloneNode();const corridor=document.createElement('div');corridor.className='corridor';corridor.textContent='КОРИДОР';items.forEach((card,i)=>(i<Math.ceil(items.length/2)?row1:row2).append(card));section.append(row1,corridor,row2);grid.append(section)}}
+};
+$('floor').onchange=render;$('stateFilter').onchange=render;
+$('heroSearch').onsubmit=e=>{e.preventDefault();$('q').value=$('heroQ').value;$('floor').value='all';$('stateFilter').value='all';render();$('rooms').scrollIntoView({behavior:'smooth'})};
+$('findFree').onclick=()=>{$('time').value='now';$('stateFilter').value='free';render()};
+$('reset').addEventListener('click',()=>{$('floor').value='all';$('stateFilter').value='all';render()});
+$('bottomMy').onclick=()=>$('myBtn').click();$('bottomAdmin').onclick=()=>$('adminBtn').click();
+function theme(dark){document.documentElement.classList.toggle('dark',dark);$('themeBtn').textContent=dark?'Светлая':'Тёмная';localStorage.setItem('upTheme',dark?'dark':'light')}
+$('themeBtn').onclick=()=>theme(!document.documentElement.classList.contains('dark'));theme(localStorage.getItem('upTheme')==='dark');render();
