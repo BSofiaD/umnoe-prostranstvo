@@ -36,3 +36,8 @@ dialog input[type="checkbox]{width:16px!important;height:16px!important;min-widt
  .admin-form,.admin-list{min-width:0}
  .admin-room-row{flex-wrap:wrap}
 }
+
+/* Final checkbox sizing override: dialog's generic input rule must not stretch checkboxes */
+.admin-dialog .admin-form fieldset label.check{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;padding:2px 0!important;min-height:28px!important;width:100%!important}
+.admin-dialog .admin-form fieldset label.check input[type="checkbox"]{display:inline-block!important;appearance:auto!important;-webkit-appearance:checkbox!important;width:16px!important;height:16px!important;min-width:16px!important;max-width:16px!important;min-height:16px!important;margin:0!important;padding:0!important;flex:0 0 16px!important;box-sizing:border-box!important}
+.admin-dialog .admin-form fieldset label.check{font-size:11px!important;line-height:1.4!important}
