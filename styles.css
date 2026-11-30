@@ -18,7 +18,7 @@ main{padding-left:clamp(12px,2vw,24px);padding-right:clamp(12px,2vw,24px);backgr
 /* Fix administrator form controls and alignment */
 .admin-form input[type="checkbox"],
 .admin-form label.check input,
-dialog input[type="checkbox]{width:16px!important;height:16px!important;min-width:16px;margin:0!important;padding:0;flex:0 0 16px;vertical-align:middle}
+dialog input[type="checkbox"]{width:16px!important;height:16px!important;min-width:16px;margin:0!important;padding:0;flex:0 0 16px;vertical-align:middle}
 .admin-form label.check{display:flex!important;align-items:center!important;justify-content:flex-start;gap:10px!important;width:100%;min-height:28px;margin:5px 0!important;line-height:1.35}
 .admin-form fieldset{display:block;min-width:0}
 .admin-form fieldset label.check{display:flex!important}
